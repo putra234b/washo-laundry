@@ -1,0 +1,650 @@
+{
+  "entities": {
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Laundry and garment care service offered by WASHŌ LAUNDRY.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["wash_fold", "dry_clean", "footwear_leather", "home_linens", "commercial"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "priceCents": {
+          "type": "integer"
+        },
+        "turnaroundHours": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "unitLabel",
+        "priceCents",
+        "turnaroundHours",
+        "active",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile containing PII isolated by owner UID and admin access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "defaultAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "garmentPreferences": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "phone", "defaultAddress", "postalCode", "garmentPreferences", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized operations staff and super admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "operator"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full laundry order (guest or authenticated) with PII strictly protected by Admin RBAC.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^WSH-[A-Z0-9\\-]+$"
+        },
+        "trackingLookupId": {
+          "type": "string",
+          "minLength": 68,
+          "maxLength": 68,
+          "pattern": "^trk_[a-f0-9]{64}$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "fulfillmentMethod": {
+          "type": "string",
+          "enum": ["antar_jemput", "antar_sendiri"]
+        },
+        "pickupAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "pickupDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "pickupWindow": {
+          "type": "string",
+          "enum": ["08:00-11:00", "11:00-14:00", "14:00-17:00", "17:00-20:00"]
+        },
+        "serviceTier": {
+          "type": "string",
+          "enum": ["standard_48h", "express_24h", "atelier_72h"]
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotalCents": {
+          "type": "integer"
+        },
+        "expressFeeCents": {
+          "type": "integer"
+        },
+        "deliveryFeeCents": {
+          "type": "integer"
+        },
+        "discountCents": {
+          "type": "integer"
+        },
+        "taxCents": {
+          "type": "integer"
+        },
+        "totalCents": {
+          "type": "integer"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["pay_on_pickup", "corporate_invoice", "card_on_delivery"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid", "refunded", "invoiced"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pesanan_diterima",
+            "menunggu_penjemputan",
+            "sedang_dicuci",
+            "sedang_dikeringkan",
+            "sedang_disetrika",
+            "siap_diambil_dikirim",
+            "selesai",
+            "dibatalkan"
+          ]
+        },
+        "estimatedReadyAt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "internalNotes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "timeline": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "trackingLookupId",
+        "idempotencyKey",
+        "customerId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "fulfillmentMethod",
+        "pickupAddress",
+        "postalCode",
+        "pickupDate",
+        "pickupWindow",
+        "serviceTier",
+        "itemCount",
+        "itemsSummary",
+        "items",
+        "subtotalCents",
+        "expressFeeCents",
+        "deliveryFeeCents",
+        "discountCents",
+        "taxCents",
+        "totalCents",
+        "promoCode",
+        "specialInstructions",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "estimatedReadyAt",
+        "internalNotes",
+        "timeline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII status tracking mirror keyed by SHA-256 hash of orderCode + normalized WhatsApp number.",
+      "type": "object",
+      "properties": {
+        "lookupId": {
+          "type": "string",
+          "minLength": 68,
+          "maxLength": 68,
+          "pattern": "^trk_[a-f0-9]{64}$"
+        },
+        "orderCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^WSH-[A-Z0-9\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fulfillmentMethod": {
+          "type": "string",
+          "enum": ["antar_jemput", "antar_sendiri"]
+        },
+        "serviceTier": {
+          "type": "string",
+          "enum": ["standard_48h", "express_24h", "atelier_72h"]
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "totalCents": {
+          "type": "integer"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid", "refunded", "invoiced"]
+        },
+        "pickupDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "pickupWindow": {
+          "type": "string",
+          "enum": ["08:00-11:00", "11:00-14:00", "14:00-17:00", "17:00-20:00"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pesanan_diterima",
+            "menunggu_penjemputan",
+            "sedang_dicuci",
+            "sedang_dikeringkan",
+            "sedang_disetrika",
+            "siap_diambil_dikirim",
+            "selesai",
+            "dibatalkan"
+          ]
+        },
+        "estimatedReadyAt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "timeline": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lookupId",
+        "orderCode",
+        "orderId",
+        "customerId",
+        "fulfillmentMethod",
+        "serviceTier",
+        "itemCount",
+        "itemsSummary",
+        "totalCents",
+        "paymentStatus",
+        "pickupDate",
+        "pickupWindow",
+        "status",
+        "estimatedReadyAt",
+        "timeline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IdempotencyKey": {
+      "title": "IdempotencyKey",
+      "description": "Atomic submission lock preventing duplicate order creation.",
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["customerId", "orderId", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Commercial account or customer garment care inquiry.",
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "inquiryType": {
+          "type": "string",
+          "enum": ["commercial_linen", "hospitality_contract", "garment_care", "order_support"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "resolved"]
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "customerId",
+        "name",
+        "email",
+        "company",
+        "phone",
+        "inquiryType",
+        "message",
+        "status",
+        "adminReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["order", "service", "admin", "inquiry"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "AdminCredential": {
+      "title": "AdminCredential",
+      "description": "Salted scrypt credential hash for dashboard username/password access (admin-only).",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.\\-]{3,40}$"
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "hash": {
+          "type": "string",
+          "minLength": 128,
+          "maxLength": 128,
+          "pattern": "^[a-f0-9]{128}$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["username", "salt", "hash", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Publicly readable catalog of laundry and garment care services."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles containing delivery preferences and PII."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Operations staff and super admin role assignments."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Full customer orders with PII, itemized pricing, and fulfillment state."
+    },
+    "/order_tracking/{trackingLookupId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII status tracking mirror keyed by SHA-256 hash of orderCode and normalized WhatsApp."
+    },
+    "/idempotency_keys/{keyId}": {
+      "schema": { "$ref": "#/entities/IdempotencyKey" },
+      "description": "Atomic duplicate-submission lock keyed by client idempotency key."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer support and commercial contract inquiries."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only operational audit logs written by verified administrators."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminCredential" },
+      "description": "Admin-only salted scrypt credential configuration for dashboard login."
+    }
+  }
+}

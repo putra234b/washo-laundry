@@ -1,0 +1,102 @@
+/**
+ * Security Rules Specification Tests (Dirty Dozen Adversarial Suite)
+ * Designed for Firebase Emulator Suite (`@firebase/rules-unit-testing`) or manual verification.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    id: 1,
+    name: 'Unverified Email Admin Spoof',
+    collection: 'services/wash-fold',
+    operation: 'create',
+    auth: { uid: 'spoof-uid', token: { email: 'apcreative1503@gmail.com', email_verified: false } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Shadow Field Injection on Order Create',
+    collection: 'orders/ord_shadow_1',
+    operation: 'create',
+    payloadExtension: { bypassPayment: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Identity Spoofing on Order Create',
+    collection: 'orders/ord_spoof_1',
+    operation: 'create',
+    auth: { uid: 'user_a', token: { email_verified: true } },
+    payloadOverride: { customerId: 'user_b' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Orphaned Order Without Tracking Mirror',
+    collection: 'orders/ord_orphan_1',
+    operation: 'create_single_doc',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Duplicate Idempotency Key Replay',
+    collection: 'idempotency_keys/key_existing_1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Order Creation Status Shortcutting',
+    collection: 'orders/ord_status_1',
+    operation: 'create',
+    payloadOverride: { status: 'completed', paymentStatus: 'paid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Customer Cancelling In-Progress Order',
+    collection: 'orders/ord_in_wash_1',
+    operation: 'update',
+    existingStatus: 'in_wash',
+    payloadOverride: { status: 'cancelled' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Customer Price Tampering on Pending Order',
+    collection: 'orders/ord_pending_1',
+    operation: 'update',
+    payloadOverride: { totalCents: 1 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Public List Enumeration of Order Tracking',
+    collection: 'order_tracking',
+    operation: 'list',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Unscoped List Query on Orders Collection',
+    collection: 'orders',
+    operation: 'list',
+    auth: { uid: 'user_a', token: { email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Oversized / Malformed Document ID Poisoning',
+    collection: `orders/${'x'.repeat(200)}`,
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Audit Log Mutation Attempt',
+    collection: 'audit_logs/log_1',
+    operation: 'delete',
+    auth: { uid: 'admin_uid', token: { email: 'apcreative1503@gmail.com', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+];

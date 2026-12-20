@@ -1,0 +1,6 @@
+{
+  "name": "WASHŌ LAUNDRY",
+  "description": "Precision garment care, dry cleaning, pickup scheduling, real-time order tracking, and operations platform by AP CREATIVE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
